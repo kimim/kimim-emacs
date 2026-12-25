@@ -821,6 +821,8 @@ from system PATH, so you should set these to system PATH.
    ("C-c C-/" . comment-or-uncomment-region)
    ("RET" . newline-and-indent)
    ("C-x m h" . help)
+   ("C-x m q" . kimim/look-up-in-iciba)
+   ("C-x m e" . kimim/look-up-in-etymoline)
    ("C-x ," . bury-buffer)
    ("C-x ." . unbury-buffer)
    ("C-x  ，" . bury-buffer)
@@ -851,6 +853,27 @@ from system PATH, so you should set these to system PATH.
    ("C-x 7 U" . (lambda() (interactive) (insert "Ū"))))
   :config
   (unbind-key "C-x C-z")
+  (defun kimim/look-up-in-iciba (word)
+  "Get word from the mark and look up WORD in iciba.com."
+  (interactive
+   (list
+    (if (use-region-p)
+        (buffer-substring-no-properties (region-beginning) (region-end))
+      (read-string "Enter word to look up in iciba: "))))
+  (let ((url (format "https://www.iciba.com/word?w=%s"
+                     (url-hexify-string word))))
+    (browse-url url)))
+
+  (defun kimim/look-up-in-etymoline (word)
+  "Get word from the mark and look up WORD in etymonline.com."
+  (interactive
+   (list (if (use-region-p)
+             (buffer-substring-no-properties (region-beginning) (region-end))
+           (read-string "Enter word to look up in etymonline: "))))
+  (let ((url (format "https://www.etymonline.com/search?q=%s"
+                     (url-hexify-string word))))
+    (browse-url url)))
+
   (when (eq system-type 'darwin) ;; mac specific settings
     (setq mac-option-modifier 'meta)
     (setq mac-command-modifier 'super)
@@ -2941,6 +2964,12 @@ With ~yafolding-mode~, you can:
    ("C-." . xref-find-references)))
 #+end_src
 
+** x509 certificate
+
+#+begin_src emacs-lisp
+(use-package x509-mode)
+#+end_src
+
 * Programming Language
 ** C and C++
 
@@ -3088,7 +3117,8 @@ in Clojure.
   :functions tramp-dissect-file-name
   :custom ((cider-clojure-cli-command "clojure")
            (nrepl-use-ssh-fallback-for-remote-hosts t)
-           (nrepl-sync-request-timeout 100))
+           (nrepl-sync-request-timeout 100)
+           (cider-xref-fn-depth 90))
   :config
   ;;(setq cider-interactive-eval-output-destination 'output-buffer)
   (defun nrepl--ssh-tunnel-command (ssh dir port)
