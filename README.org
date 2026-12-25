@@ -3327,6 +3327,28 @@ Major mode to edit ethereum solidity smart contract code.
 (use-package fennel-mode)
 #+end_src
 
+* AI Code
+** ai-code
+
+ai-code provides interfaces to different AI backend, so I can keep the
+unified Emacs interface to use them.
+
+#+begin_src emacs-lisp
+(use-package ai-code
+  :bind ("C-c i" . ai-code-menu)
+  :config
+  (ai-code-set-backend 'github-copilot-cli)
+  (setq ai-code-backends-infra-terminal-backend 'ghostel)
+  ;; hide both the mode-line counts and session tab badges.
+  (ai-code-session-attention-mode -1)
+  ;; Review generated prompts in an editable buffer before sending.
+  (setq ai-code-use-compose-buffer t)
+  ;; Ask how to test a code change. Use nil to turn off this prompt.
+  (setq ai-code-auto-test-type 'ask-me)
+  (setq auto-revert-interval 1)
+  (global-auto-revert-mode 1))
+#+end_src
+
 * Diagram
 ** PlantUML
 
