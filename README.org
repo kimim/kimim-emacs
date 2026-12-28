@@ -2397,6 +2397,7 @@ Rich annotations in the minibuffer.
 #+begin_src emacs-lisp :results silent
 (use-package corfu
   :defer 1
+  :custom (global-corfu-minibuffer nil)
   :bind
   (:map
    corfu-map
@@ -3333,7 +3334,7 @@ Major mode to edit ethereum solidity smart contract code.
 ai-code provides interfaces to different AI backend, so I can keep the
 unified Emacs interface to use them.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :results silent
 (use-package ai-code
   :bind ("C-c i" . ai-code-menu)
   :config
@@ -3620,7 +3621,8 @@ emacs theme color.
   :defines (pdf-view-themed-minor-mode)
   :mode ("\\.pdf\\'" . pdf-view-mode)
   :hook ((pdf-view-mode . pdf-isearch-minor-mode)
-         (pdf-view-mode . pdf-view-themed-minor-mode))
+         (pdf-view-mode . pdf-view-themed-minor-mode)
+         (pdf-view-mode . auto-revert-mode))
   :custom (pdf-view-display-size 3.85)
   :bind
   (:map
@@ -4050,14 +4052,14 @@ spaces before plain text line.
 
 ** org-modern
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :results silent
 (use-package org-modern
   :custom
   ;; https://github.com/minad/org-modern/issues/134
   (org-modern-star '("○" "●" "▼"))
   (org-modern-list
-   '((?- . "▬")
-     (?+ . "♦")
+   '((?- . "━")
+     (?+ . "◆")
      (?* . "●")))
   (org-modern-checkbox
    '((?X . "☑")
@@ -4089,7 +4091,7 @@ spaces before plain text line.
 
 ** pretty-symbols-in-org-mode
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :results silent
 (use-package org
   :ensure nil
   :hook
@@ -4098,14 +4100,14 @@ spaces before plain text line.
   (defun prettify-symbols-in-org-mode ()
     "Beautify Org Symbols"
     (push '(":PROPERTIES:" . "🗅") prettify-symbols-alist)
-    (push '(":END:" . "∎") prettify-symbols-alist)
+    (push '(":END:" . "■") prettify-symbols-alist)
     (push '("#+TITLE:" . "🗎") prettify-symbols-alist)
     (push '("#+SUBTITLE:" . "⮱") prettify-symbols-alist)
     (push '(":SETTINGS:" . "⌘") prettify-symbols-alist)
     (push '("#+begin_src" . "«" ) prettify-symbols-alist)
     (push '("#+end_src" . "»" ) prettify-symbols-alist)
     (push '("#+begin_comment" . "♯" ) prettify-symbols-alist)
-    (push '("#+end_comment" . "▪" ) prettify-symbols-alist)
+    (push '("#+end_comment" . "■" ) prettify-symbols-alist)
     (prettify-symbols-mode)))
 #+end_src
 
