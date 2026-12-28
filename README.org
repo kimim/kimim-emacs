@@ -821,6 +821,8 @@ from system PATH, so you should set these to system PATH.
    ("C-c C-/" . comment-or-uncomment-region)
    ("RET" . newline-and-indent)
    ("C-x m h" . help)
+   ("C-x m q" . kimim/look-up-in-iciba)
+   ("C-x m e" . kimim/look-up-in-etymoline)
    ("C-x ," . bury-buffer)
    ("C-x ." . unbury-buffer)
    ("C-x  ，" . bury-buffer)
@@ -851,6 +853,27 @@ from system PATH, so you should set these to system PATH.
    ("C-x 7 U" . (lambda() (interactive) (insert "Ū"))))
   :config
   (unbind-key "C-x C-z")
+  (defun kimim/look-up-in-iciba (word)
+  "Get word from the mark and look up WORD in iciba.com."
+  (interactive
+   (list
+    (if (use-region-p)
+        (buffer-substring-no-properties (region-beginning) (region-end))
+      (read-string "Enter word to look up in iciba: "))))
+  (let ((url (format "https://www.iciba.com/word?w=%s"
+                     (url-hexify-string word))))
+    (browse-url url)))
+
+  (defun kimim/look-up-in-etymoline (word)
+  "Get word from the mark and look up WORD in etymonline.com."
+  (interactive
+   (list (if (use-region-p)
+             (buffer-substring-no-properties (region-beginning) (region-end))
+           (read-string "Enter word to look up in etymonline: "))))
+  (let ((url (format "https://www.etymonline.com/search?q=%s"
+                     (url-hexify-string word))))
+    (browse-url url)))
+
   (when (eq system-type 'darwin) ;; mac specific settings
     (setq mac-option-modifier 'meta)
     (setq mac-command-modifier 'super)
@@ -2374,6 +2397,7 @@ Rich annotations in the minibuffer.
 #+begin_src emacs-lisp :results silent
 (use-package corfu
   :defer 1
+  :custom (global-corfu-minibuffer nil)
   :bind
   (:map
    corfu-map
@@ -2941,6 +2965,12 @@ With ~yafolding-mode~, you can:
    ("C-." . xref-find-references)))
 #+end_src
 
+** x509 certificate
+
+#+begin_src emacs-lisp
+(use-package x509-mode)
+#+end_src
+
 * Programming Language
 ** C and C++
 
@@ -3088,7 +3118,8 @@ in Clojure.
   :functions tramp-dissect-file-name
   :custom ((cider-clojure-cli-command "clojure")
            (nrepl-use-ssh-fallback-for-remote-hosts t)
-           (nrepl-sync-request-timeout 100))
+           (nrepl-sync-request-timeout 100)
+           (cider-xref-fn-depth 90))
   :config
   ;;(setq cider-interactive-eval-output-destination 'output-buffer)
   (defun nrepl--ssh-tunnel-command (ssh dir port)
@@ -3295,6 +3326,28 @@ Major mode to edit ethereum solidity smart contract code.
 
 #+begin_src emacs-lisp
 (use-package fennel-mode)
+#+end_src
+
+* AI Code
+** ai-code
+
+ai-code provides interfaces to different AI backend, so I can keep the
+unified Emacs interface to use them.
+
+#+begin_src emacs-lisp :results silent
+(use-package ai-code
+  :bind ("C-c i" . ai-code-menu)
+  :config
+  (ai-code-set-backend 'github-copilot-cli)
+  (setq ai-code-backends-infra-terminal-backend 'ghostel)
+  ;; hide both the mode-line counts and session tab badges.
+  (ai-code-session-attention-mode -1)
+  ;; Review generated prompts in an editable buffer before sending.
+  (setq ai-code-use-compose-buffer t)
+  ;; Ask how to test a code change. Use nil to turn off this prompt.
+  (setq ai-code-auto-test-type 'ask-me)
+  (setq auto-revert-interval 1)
+  (global-auto-revert-mode 1))
 #+end_src
 
 * Diagram
@@ -3568,7 +3621,8 @@ emacs theme color.
   :defines (pdf-view-themed-minor-mode)
   :mode ("\\.pdf\\'" . pdf-view-mode)
   :hook ((pdf-view-mode . pdf-isearch-minor-mode)
-         (pdf-view-mode . pdf-view-themed-minor-mode))
+         (pdf-view-mode . pdf-view-themed-minor-mode)
+         (pdf-view-mode . auto-revert-mode))
   :custom (pdf-view-display-size 3.85)
   :bind
   (:map
@@ -3998,14 +4052,14 @@ spaces before plain text line.
 
 ** org-modern
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :results silent
 (use-package org-modern
   :custom
   ;; https://github.com/minad/org-modern/issues/134
   (org-modern-star '("○" "●" "▼"))
   (org-modern-list
-   '((?- . "▬")
-     (?+ . "♦")
+   '((?- . "━")
+     (?+ . "◆")
      (?* . "●")))
   (org-modern-checkbox
    '((?X . "☑")
@@ -4037,7 +4091,7 @@ spaces before plain text line.
 
 ** pretty-symbols-in-org-mode
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :results silent
 (use-package org
   :ensure nil
   :hook
@@ -4046,14 +4100,14 @@ spaces before plain text line.
   (defun prettify-symbols-in-org-mode ()
     "Beautify Org Symbols"
     (push '(":PROPERTIES:" . "🗅") prettify-symbols-alist)
-    (push '(":END:" . "∎") prettify-symbols-alist)
+    (push '(":END:" . "■") prettify-symbols-alist)
     (push '("#+TITLE:" . "🗎") prettify-symbols-alist)
     (push '("#+SUBTITLE:" . "⮱") prettify-symbols-alist)
     (push '(":SETTINGS:" . "⌘") prettify-symbols-alist)
     (push '("#+begin_src" . "«" ) prettify-symbols-alist)
     (push '("#+end_src" . "»" ) prettify-symbols-alist)
     (push '("#+begin_comment" . "♯" ) prettify-symbols-alist)
-    (push '("#+end_comment" . "▪" ) prettify-symbols-alist)
+    (push '("#+end_comment" . "■" ) prettify-symbols-alist)
     (prettify-symbols-mode)))
 #+end_src
 
