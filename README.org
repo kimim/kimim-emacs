@@ -1835,6 +1835,16 @@ and jump to any window by triggering ~ace-window~ (~C-x m w~).
         ("j" . (lambda ()(interactive) (image-next-line 10)))
         ("k" . (lambda ()(interactive) (image-previous-line 10)))))
 #+end_src
+** ultra-scroll
+
+#+begin_src emacs-lisp :results silent
+(use-package ultra-scroll
+  :init
+  (setq scroll-conservatively 3)
+  :config
+  (ultra-scroll-mode 1))
+#+end_src
+
 * Search and Finding
 ** isearch in minibuffer
 
